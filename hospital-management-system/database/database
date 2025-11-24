@@ -1,0 +1,412 @@
+-- Création de la base de données
+CREATE DATABASE IF NOT EXISTS gestion_hopital3
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE gestion_hopital3;
+
+-- ============================================
+-- TABLE: specialites
+-- ============================================
+CREATE TABLE specialites (
+    id_specialite INT AUTO_INCREMENT PRIMARY KEY,
+    libelle VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: medecins
+-- ============================================
+CREATE TABLE medecins (
+    id_medecin INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    prenom VARCHAR(100) NOT NULL,
+    id_specialite INT NOT NULL,
+    telephone VARCHAR(20),
+    email VARCHAR(150) UNIQUE,
+    date_embauche DATE,
+    actif BOOLEAN DEFAULT TRUE,
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_specialite) REFERENCES specialites(id_specialite) ON DELETE RESTRICT,
+    INDEX idx_medecin_nom (nom, prenom),
+    INDEX idx_medecin_specialite (id_specialite)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: patients
+-- ============================================
+CREATE TABLE patients (
+    id_patient INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    prenom VARCHAR(100) NOT NULL,
+    date_naissance DATE NOT NULL,
+    sexe ENUM('M', 'F', 'Autre'),
+    numero_secu VARCHAR(15) UNIQUE,
+    telephone VARCHAR(20),
+    email VARCHAR(150),
+    adresse TEXT,
+    ville VARCHAR(100),
+    code_postal VARCHAR(10),
+    groupe_sanguin VARCHAR(5),
+    allergies TEXT,
+    date_inscription TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_patient_nom (nom, prenom),
+    INDEX idx_patient_secu (numero_secu)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: rendez_vous
+-- ============================================
+CREATE TABLE rendez_vous (
+    id_rdv INT AUTO_INCREMENT PRIMARY KEY,
+    id_patient INT NOT NULL,
+    id_medecin INT NOT NULL,
+    date_rdv DATE NOT NULL,
+    heure_rdv TIME NOT NULL,
+    duree_minutes INT DEFAULT 30,
+    motif TEXT NOT NULL,
+    statut ENUM('planifie', 'confirme', 'en_cours', 'realise', 'annule', 'absent') DEFAULT 'planifie',
+    notes TEXT,
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    date_modification TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_patient) REFERENCES patients(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_medecin) REFERENCES medecins(id_medecin) ON DELETE RESTRICT,
+    INDEX idx_rdv_date (date_rdv, heure_rdv),
+    INDEX idx_rdv_patient (id_patient),
+    INDEX idx_rdv_medecin (id_medecin),
+    INDEX idx_rdv_statut (statut)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: consultations
+-- ============================================
+CREATE TABLE consultations (
+    id_consultation INT AUTO_INCREMENT PRIMARY KEY,
+    id_rdv INT NOT NULL UNIQUE,
+    id_patient INT NOT NULL,
+    id_medecin INT NOT NULL,
+    date_consultation DATETIME NOT NULL,
+    symptomes TEXT,
+    diagnostic TEXT,
+    prescription TEXT,
+    examens_demandes TEXT,
+    observations TEXT,
+    poids_kg DECIMAL(5,2),
+    taille_cm INT,
+    tension_arterielle VARCHAR(20),
+    temperature_celsius DECIMAL(4,2),
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_rdv) REFERENCES rendez_vous(id_rdv) ON DELETE CASCADE,
+    FOREIGN KEY (id_patient) REFERENCES patients(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_medecin) REFERENCES medecins(id_medecin) ON DELETE RESTRICT,
+    INDEX idx_consultation_patient (id_patient),
+    INDEX idx_consultation_date (date_consultation)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: disponibilites
+-- ============================================
+CREATE TABLE disponibilites (
+    id_disponibilite INT AUTO_INCREMENT PRIMARY KEY,
+    id_medecin INT NOT NULL,
+    jour_semaine ENUM('Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche') NOT NULL,
+    heure_debut TIME NOT NULL,
+    heure_fin TIME NOT NULL,
+    actif BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (id_medecin) REFERENCES medecins(id_medecin) ON DELETE CASCADE,
+    INDEX idx_dispo_medecin (id_medecin),
+    UNIQUE KEY unique_disponibilite (id_medecin, jour_semaine, heure_debut)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: utilisateurs (pour l'authentification)
+-- ============================================
+CREATE TABLE utilisateurs (
+    id_utilisateur INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'secretaire', 'medecin') NOT NULL,
+    id_medecin INT NULL,
+    nom VARCHAR(100),
+    prenom VARCHAR(100),
+    email VARCHAR(150) UNIQUE,
+    actif BOOLEAN DEFAULT TRUE,
+    derniere_connexion TIMESTAMP NULL,
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_medecin) REFERENCES medecins(id_medecin) ON DELETE SET NULL,
+    INDEX idx_user_role (role)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- INSERTION DES DONNÉES DE TEST
+-- ============================================
+
+-- Spécialités
+INSERT INTO specialites (libelle, description) VALUES
+('Cardiologie', 'Spécialité médicale qui étudie le cœur et les vaisseaux'),
+('Dermatologie', 'Spécialité médicale qui traite les maladies de la peau'),
+('Pédiatrie', 'Spécialité médicale consacrée aux enfants'),
+('Médecine générale', 'Pratique des soins de santé primaires'),
+('Orthopédie', 'Spécialité chirurgicale traitant les os et articulations');
+
+-- Médecins
+INSERT INTO medecins (nom, prenom, id_specialite, telephone, email, date_embauche) VALUES
+('Dupont', 'Jean', 1, '0123456789', 'j.dupont@hopital.fr', '2020-01-15'),
+('Martin', 'Sophie', 2, '0123456790', 's.martin@hopital.fr', '2019-03-20'),
+('Bernard', 'Pierre', 3, '0123456791', 'p.bernard@hopital.fr', '2021-05-10'),
+('Dubois', 'Marie', 4, '0123456792', 'm.dubois@hopital.fr', '2018-09-01'),
+('Leroy', 'Thomas', 5, '0123456793', 't.leroy@hopital.fr', '2022-02-14');
+
+-- Patients
+INSERT INTO patients (nom, prenom, date_naissance, sexe, numero_secu, telephone, email, adresse, ville, code_postal, groupe_sanguin) VALUES
+('Durant', 'Alice', '1990-05-15', 'F', '290056789012345', '0612345678', 'alice.durant@email.fr', '12 rue de la Paix', 'Paris', '75001', 'A+'),
+('Petit', 'Marc', '1985-11-22', 'M', '185116789012346', '0612345679', 'marc.petit@email.fr', '34 avenue Victor Hugo', 'Lyon', '69002', 'O+'),
+('Moreau', 'Julie', '1995-03-08', 'F', '295036789012347', '0612345680', 'julie.moreau@email.fr', '56 boulevard des Lilas', 'Marseille', '13001', 'B+'),
+('Simon', 'Lucas', '2015-07-20', 'M', '215076789012348', '0612345681', 'contact.simon@email.fr', '78 rue du Commerce', 'Toulouse', '31000', 'AB+'),
+('Laurent', 'Emma', '1978-12-30', 'F', '278126789012349', '0612345682', 'emma.laurent@email.fr', '90 place de la République', 'Nice', '06000', 'A-');
+
+-- Utilisateurs (mot de passe: admin123 pour tous)
+INSERT INTO utilisateurs (username, password_hash, role, nom, prenom, email) VALUES
+('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'Administrateur', 'Système', 'admin@hopital.fr'),
+('secretaire1', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'secretaire', 'Dubois', 'Claire', 'c.dubois@hopital.fr');
+
+-- Rendez-vous
+INSERT INTO rendez_vous (id_patient, id_medecin, date_rdv, heure_rdv, motif, statut) VALUES
+(1, 1, '2025-11-25', '09:00:00', 'Consultation cardiologie', 'planifie'),
+(2, 2, '2025-11-25', '10:30:00', 'Problème de peau', 'confirme'),
+(3, 4, '2025-11-26', '14:00:00', 'Consultation générale', 'planifie'),
+(4, 3, '2025-11-27', '11:00:00', 'Vaccination', 'planifie'),
+(5, 5, '2025-11-28', '15:30:00', 'Douleur au genou', 'planifie');
+
+-- Disponibilités
+INSERT INTO disponibilites (id_medecin, jour_semaine, heure_debut, heure_fin) VALUES
+(1, 'Lundi', '08:00:00', '12:00:00'),
+(1, 'Lundi', '14:00:00', '18:00:00'),
+(1, 'Mercredi', '08:00:00', '12:00:00'),
+(2, 'Mardi', '09:00:00', '17:00:00'),
+(2, 'Jeudi', '09:00:00', '17:00:00'),
+(3, 'Lundi', '08:00:00', '16:00:00'),
+(3, 'Mercredi', '08:00:00', '16:00:00'),
+(3, 'Vendredi', '08:00:00', '16:00:00'),
+(4, 'Lundi', '08:00:00', '18:00:00'),
+(4, 'Mardi', '08:00:00', '18:00:00'),
+(4, 'Mercredi', '08:00:00', '18:00:00'),
+(4, 'Jeudi', '08:00:00', '18:00:00'),
+(4, 'Vendredi', '08:00:00', '18:00:00'),
+(5, 'Mardi', '10:00:00', '18:00:00'),
+(5, 'Jeudi', '10:00:00', '18:00:00');
+
+-- ============================================
+-- TABLE: factures
+-- ============================================
+CREATE TABLE IF NOT EXISTS factures (
+    id_facture INT AUTO_INCREMENT PRIMARY KEY,
+    id_patient INT NOT NULL,
+    id_utilisateur INT NULL, -- utilisateur qui a émis la facture (secrétaire/admin)
+    date_emission DATETIME DEFAULT CURRENT_TIMESTAMP,
+    date_debut DATE, -- période (optionnel) liée à hospitalisation
+    date_fin DATE,
+    total_ht DECIMAL(10,2) DEFAULT 0.00,
+    tva_rate DECIMAL(5,2) DEFAULT 0.00,
+    total_ttc DECIMAL(10,2) DEFAULT 0.00,
+    statut ENUM('brouillon','emise','reglee','annulee') DEFAULT 'brouillon',
+    notes TEXT,
+    FOREIGN KEY (id_patient) REFERENCES patients(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL,
+    INDEX idx_facture_patient (id_patient),
+    INDEX idx_facture_statut (statut)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: ligne_facture
+-- ============================================
+CREATE TABLE IF NOT EXISTS ligne_facture (
+    id_ligne INT AUTO_INCREMENT PRIMARY KEY,
+    id_facture INT NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    quantite INT DEFAULT 1,
+    prix_unitaire DECIMAL(10,2) NOT NULL,
+    total_ligne DECIMAL(10,2) AS (quantite * prix_unitaire) STORED,
+    type_ligne ENUM('consultation','examen','medicament','hospitalisation','autre') DEFAULT 'autre',
+    FOREIGN KEY (id_facture) REFERENCES factures(id_facture) ON DELETE CASCADE,
+    INDEX idx_ligne_facture (id_facture)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: paiements
+-- ============================================
+CREATE TABLE IF NOT EXISTS paiements (
+    id_paiement INT AUTO_INCREMENT PRIMARY KEY,
+    id_facture INT NOT NULL,
+    date_paiement DATETIME DEFAULT CURRENT_TIMESTAMP,
+    montant DECIMAL(10,2) NOT NULL,
+    methode ENUM('espece','carte','cheque','virement','assurance') DEFAULT 'espece',
+    reference VARCHAR(255),
+    notes TEXT,
+    FOREIGN KEY (id_facture) REFERENCES factures(id_facture) ON DELETE CASCADE,
+    INDEX idx_paiement_facture (id_facture)
+) ENGINE=InnoDB;
+
+-- Vue utile : calcul du restant dû
+CREATE OR REPLACE VIEW vw_facture_restant AS
+SELECT f.*,
+       IFNULL(f.total_ttc,0) - IFNULL((SELECT SUM(p.montant) FROM paiements p WHERE p.id_facture = f.id_facture),0) AS restant_du
+FROM factures f;
+
+-- ============================================
+-- TABLE: services
+-- ============================================
+CREATE TABLE IF NOT EXISTS services (
+    id_service INT AUTO_INCREMENT PRIMARY KEY,
+    libelle VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    responsable VARCHAR(100),
+    telephone VARCHAR(20),
+    email VARCHAR(150),
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_service_libelle (libelle)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: lits
+-- ============================================
+CREATE TABLE IF NOT EXISTS lits (
+    id_lit INT AUTO_INCREMENT PRIMARY KEY,
+    id_service INT NOT NULL,
+    numero_lit VARCHAR(20) NOT NULL,
+    etat ENUM('libre', 'occupe', 'maintenance') DEFAULT 'libre',
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_service) REFERENCES services(id_service) ON DELETE CASCADE,
+    UNIQUE KEY unique_lit (id_service, numero_lit),
+    INDEX idx_lit_service (id_service),
+    INDEX idx_lit_etat (etat)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: personnel_service
+-- ============================================
+CREATE TABLE IF NOT EXISTS personnel_service (
+    id_personnel INT AUTO_INCREMENT PRIMARY KEY,
+    id_service INT NOT NULL,
+    id_medecin INT NULL,
+    id_utilisateur INT NULL,
+    poste VARCHAR(100) NOT NULL,
+    date_affectation DATE NOT NULL,
+    date_fin DATE NULL,
+    FOREIGN KEY (id_service) REFERENCES services(id_service) ON DELETE CASCADE,
+    FOREIGN KEY (id_medecin) REFERENCES medecins(id_medecin) ON DELETE SET NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL,
+    INDEX idx_personnel_service (id_service),
+    INDEX idx_personnel_medecin (id_medecin)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: hospitalisations
+-- ============================================
+CREATE TABLE IF NOT EXISTS hospitalisations (
+    id_hospitalisation INT AUTO_INCREMENT PRIMARY KEY,
+    id_patient INT NOT NULL,
+    id_lit INT NOT NULL,
+    date_entree DATETIME NOT NULL,
+    date_sortie DATETIME NULL,
+    motif TEXT NOT NULL,
+    statut ENUM('en_cours', 'terminee', 'annulee') DEFAULT 'en_cours',
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_patient) REFERENCES patients(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_lit) REFERENCES lits(id_lit) ON DELETE RESTRICT,
+    INDEX idx_hospitalisation_patient (id_patient),
+    INDEX idx_hospitalisation_lit (id_lit),
+    INDEX idx_hospitalisation_statut (statut)
+) ENGINE=InnoDB;
+
+
+-- ============================================
+-- TABLE: tarifs
+-- ============================================
+CREATE TABLE IF NOT EXISTS tarifs (
+    id_tarif INT AUTO_INCREMENT PRIMARY KEY,
+    libelle VARCHAR(100) NOT NULL,
+    type ENUM('consultation', 'examen', 'hospitalisation', 'medicament', 'autre') NOT NULL,
+    prix_unitaire DECIMAL(10,2) NOT NULL,
+    description TEXT,
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tarif_type (type)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: assurances
+-- ============================================
+CREATE TABLE IF NOT EXISTS assurances (
+    id_assurance INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    contact VARCHAR(100),
+    telephone VARCHAR(20),
+    email VARCHAR(150),
+    adresse TEXT,
+    taux_remboursement DECIMAL(5,2) DEFAULT 0.00,
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_assurance_nom (nom)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- TABLE: patient_assurance
+-- ============================================
+CREATE TABLE IF NOT EXISTS patient_assurance (
+    id_patient INT NOT NULL,
+    id_assurance INT NOT NULL,
+    numero_contrat VARCHAR(50) NOT NULL,
+    date_debut DATE NOT NULL,
+    date_fin DATE NULL,
+    PRIMARY KEY (id_patient, id_assurance),
+    FOREIGN KEY (id_patient) REFERENCES patients(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_assurance) REFERENCES assurances(id_assurance) ON DELETE CASCADE,
+    INDEX idx_patient_assurance (id_patient)
+) ENGINE=InnoDB;
+
+
+-- Services
+INSERT INTO services (libelle, description, responsable, telephone, email) VALUES
+('Cardiologie', 'Service dédié aux maladies cardiaques', 'Dr. Jean Dupont', '0123456789', 'cardiologie@hopital.fr'),
+('Radiologie', 'Service d''imagerie médicale', 'Dr. Sophie Martin', '0123456790', 'radiologie@hopital.fr'),
+('Pédiatrie', 'Service dédié aux enfants', 'Dr. Pierre Bernard', '0123456791', 'pediatrie@hopital.fr'),
+('Urgences', 'Service des urgences', 'Dr. Marie Dubois', '0123456792', 'urgences@hopital.fr'),
+('Laboratoires', 'Service d''analyses médicales', 'Dr. Thomas Leroy', '0123456793', 'labo@hopital.fr');
+
+-- Lits
+INSERT INTO lits (id_service, numero_lit, etat) VALUES
+(1, 'CARD-001', 'libre'),
+(1, 'CARD-002', 'libre'),
+(2, 'RAD-001', 'libre'),
+(3, 'PED-001', 'libre'),
+(3, 'PED-002', 'libre'),
+(4, 'URG-001', 'libre'),
+(4, 'URG-002', 'libre'),
+(5, 'LAB-001', 'libre');
+
+-- Personnel par service
+INSERT INTO personnel_service (id_service, id_medecin, poste, date_affectation) VALUES
+(1, 1, 'Chef de service', '2020-01-15'),
+(2, 2, 'Responsable', '2019-03-20'),
+(3, 3, 'Chef de service', '2021-05-10'),
+(4, 4, 'Responsable', '2018-09-01'),
+(5, 5, 'Chef de service', '2022-02-14');
+
+-- Tarifs
+INSERT INTO tarifs (libelle, type, prix_unitaire, description) VALUES
+('Consultation générale', 'consultation', 50.00, 'Tarif standard pour une consultation générale'),
+('Consultation spécialisée', 'consultation', 80.00, 'Tarif pour une consultation spécialisée'),
+('Radiographie', 'examen', 120.00, 'Tarif pour une radiographie standard'),
+('Analyse sanguine', 'examen', 60.00, 'Tarif pour une analyse sanguine complète'),
+('Hospitalisation (par jour)', 'hospitalisation', 300.00, 'Tarif journalier pour une hospitalisation'),
+('Médicament standard', 'medicament', 20.00, 'Tarif pour un médicament standard');
+
+-- Assurances
+INSERT INTO assurances (nom, contact, telephone, email, adresse, taux_remboursement) VALUES
+('Assurance Santé Plus', 'M. Martin', '0123456780', 'contact@santeplus.fr', '123 Rue de la Santé, Paris', 70.00),
+('Mutuelle Générale', 'Mme Dupuis', '0123456781', 'contact@mutuellegen.fr', '456 Avenue de la Mutualité, Lyon', 80.00);
+
+-- Patient-Assurance
+INSERT INTO patient_assurance (id_patient, id_assurance, numero_contrat, date_debut, date_fin) VALUES
+(1, 1, 'CONTRAT-001', '2023-01-01', '2025-12-31'),
+(2, 2, 'CONTRAT-002', '2023-02-15', '2025-12-31'),
+(3, 1, 'CONTRAT-003', '2023-03-10', '2025-12-31');
+

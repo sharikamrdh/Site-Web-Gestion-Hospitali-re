@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test API Facturation</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test-section { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #007bff; }
+        pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; max-height: 300px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        h1 { color: #333; }
+        h2 { color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test API Facturation</h1>
+    
+    <div class="test-section">
+        <h2>1. Test API Patients</h2>
+        <button onclick="testPatientsAPI()">Tester /api/patients.php</button>
+        <div id="result-patients"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Test API Tarifs</h2>
+        <button onclick="testTarifsAPI()">Tester /api/facturation.php?tarifs=1</button>
+        <div id="result-tarifs"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Test API Assurances</h2>
+        <button onclick="testAssurancesAPI()">Tester /api/facturation.php?assurances=1</button>
+        <div id="result-assurances"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Test API Factures</h2>
+        <button onclick="testFacturesAPI()">Tester /api/facturation.php</button>
+        <div id="result-factures"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Test Complet - Ouverture Modal</h2>
+        <button onclick="testModalFacture()">Simuler ouverture modal</button>
+        <div id="result-modal"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>6. Tous les tests</h2>
+        <button onclick="runAllTests()">Exécuter tous les tests</button>
+    </div>
+
+    <script>
+        const API_BASE = 'api/';
+        
+        function displayResult(containerId, success, message, data = null) {
+            const container = document.getElementById(containerId);
+            const statusClass = success ? 'success' : 'error';
+            const icon = success ? '✅' : '❌';
+            
+            let html = `<p class="${statusClass}">${icon} ${message}</p>`;
+            if (data) {
+                html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        async function testPatientsAPI() {
+            const container = document.getElementById('result-patients');
+            container.innerHTML = '<p class="info">⏳ Test en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}patients.php`);
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                const text = await response.text();
+                console.log('Response text:', text);
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    displayResult('result-patients', false, 'Réponse non-JSON reçue', { raw: text.substring(0, 500) });
+                    return;
+                }
+                
+                if (data.success) {
+                    const patients = data.data || [];
+                    displayResult('result-patients', true, `${patients.length} patients trouvés`, patients.slice(0, 3));
+                } else {
+                    displayResult('result-patients', false, data.message || 'Erreur inconnue', data);
+                }
+            } catch (error) {
+                displayResult('result-patients', false, 'Erreur: ' + error.message);
+            }
+        }
+        
+        async function testTarifsAPI() {
+            const container = document.getElementById('result-tarifs');
+            container.innerHTML = '<p class="info">⏳ Test en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}facturation.php?tarifs=1`);
+                const text = await response.text();
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    displayResult('result-tarifs', false, 'Réponse non-JSON reçue', { raw: text.substring(0, 500) });
+                    return;
+                }
+                
+                if (data.success) {
+                    const tarifs = data.data || [];
+                    displayResult('result-tarifs', true, `${tarifs.length} tarifs trouvés`, tarifs.slice(0, 5));
+                } else {
+                    displayResult('result-tarifs', false, data.message || 'Erreur inconnue', data);
+                }
+            } catch (error) {
+                displayResult('result-tarifs', false, 'Erreur: ' + error.message);
+            }
+        }
+        
+        async function testAssurancesAPI() {
+            const container = document.getElementById('result-assurances');
+            container.innerHTML = '<p class="info">⏳ Test en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}facturation.php?assurances=1`);
+                const text = await response.text();
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    displayResult('result-assurances', false, 'Réponse non-JSON reçue', { raw: text.substring(0, 500) });
+                    return;
+                }
+                
+                if (data.success) {
+                    const assurances = data.data || [];
+                    displayResult('result-assurances', true, `${assurances.length} assurances trouvées`, assurances);
+                } else {
+                    displayResult('result-assurances', false, data.message || 'Erreur inconnue', data);
+                }
+            } catch (error) {
+                displayResult('result-assurances', false, 'Erreur: ' + error.message);
+            }
+        }
+        
+        async function testFacturesAPI() {
+            const container = document.getElementById('result-factures');
+            container.innerHTML = '<p class="info">⏳ Test en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}facturation.php`);
+                const text = await response.text();
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    displayResult('result-factures', false, 'Réponse non-JSON reçue', { raw: text.substring(0, 500) });
+                    return;
+                }
+                
+                if (data.success) {
+                    const factures = data.data || [];
+                    displayResult('result-factures', true, `${factures.length} factures trouvées`, factures.slice(0, 3));
+                } else {
+                    displayResult('result-factures', false, data.message || 'Erreur inconnue', data);
+                }
+            } catch (error) {
+                displayResult('result-factures', false, 'Erreur: ' + error.message);
+            }
+        }
+        
+        async function testModalFacture() {
+            const container = document.getElementById('result-modal');
+            container.innerHTML = '<p class="info">⏳ Simulation du chargement des données pour le modal...</p>';
+            
+            let results = [];
+            
+            // Test patients
+            try {
+                const resp = await fetch(`${API_BASE}patients.php`);
+                const data = await resp.json();
+                if (data.success && data.data && data.data.length > 0) {
+                    results.push({ test: 'Patients', success: true, count: data.data.length });
+                } else {
+                    results.push({ test: 'Patients', success: false, message: 'Aucun patient ou erreur' });
+                }
+            } catch (e) {
+                results.push({ test: 'Patients', success: false, message: e.message });
+            }
+            
+            // Test tarifs
+            try {
+                const resp = await fetch(`${API_BASE}facturation.php?tarifs=1`);
+                const data = await resp.json();
+                if (data.success && data.data && data.data.length > 0) {
+                    results.push({ test: 'Tarifs', success: true, count: data.data.length });
+                } else {
+                    results.push({ test: 'Tarifs', success: false, message: 'Aucun tarif ou erreur' });
+                }
+            } catch (e) {
+                results.push({ test: 'Tarifs', success: false, message: e.message });
+            }
+            
+            // Test assurances
+            try {
+                const resp = await fetch(`${API_BASE}facturation.php?assurances=1`);
+                const data = await resp.json();
+                if (data.success && data.data && data.data.length > 0) {
+                    results.push({ test: 'Assurances', success: true, count: data.data.length });
+                } else {
+                    results.push({ test: 'Assurances', success: false, message: 'Aucune assurance ou erreur' });
+                }
+            } catch (e) {
+                results.push({ test: 'Assurances', success: false, message: e.message });
+            }
+            
+            // Afficher les résultats
+            const allSuccess = results.every(r => r.success);
+            let html = `<h3>${allSuccess ? '✅ Tous les tests passés!' : '❌ Certains tests ont échoué'}</h3>`;
+            html += '<ul>';
+            results.forEach(r => {
+                const icon = r.success ? '✅' : '❌';
+                html += `<li>${icon} <strong>${r.test}</strong>: ${r.success ? r.count + ' éléments' : r.message}</li>`;
+            });
+            html += '</ul>';
+            
+            if (allSuccess) {
+                html += '<p class="success">Le modal de facturation devrait fonctionner correctement!</p>';
+            } else {
+                html += '<p class="error">Vérifiez les points en échec ci-dessus.</p>';
+                
+                if (results.find(r => r.test === 'Patients' && !r.success)) {
+                    html += `
+                        <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                            <strong>⚠️ Problème avec les patients</strong><br>
+                            Solutions possibles:<br>
+                            1. Exécuter le script d'installation de la base de données<br>
+                            2. Vérifier que la table 'patients' existe<br>
+                            3. Ajouter au moins un patient dans la base
+                        </div>
+                    `;
+                }
+                
+                if (results.find(r => r.test === 'Tarifs' && !r.success)) {
+                    html += `
+                        <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                            <strong>⚠️ Problème avec les tarifs</strong><br>
+                            Solution: Exécuter <a href="install_facturation.php">install_facturation.php</a>
+                        </div>
+                    `;
+                }
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        async function runAllTests() {
+            await testPatientsAPI();
+            await testTarifsAPI();
+            await testAssurancesAPI();
+            await testFacturesAPI();
+            await testModalFacture();
+        }
+    </script>
+    
+    <hr>
+    <p><a href="index.html">← Retour à l'application</a></p>
+</body>
+</html>

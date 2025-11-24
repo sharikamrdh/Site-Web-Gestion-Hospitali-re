@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnostic - Bouton Consultation</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        h2 { color: #333; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .test-result { margin: 10px 0; padding: 10px; background: #f9f9f9; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnostic - Bouton "Nouvelle Consultation"</h1>
+    <p>Ce script va diagnostiquer pourquoi le bouton ne fonctionne pas.</p>
+
+    <div id="results"></div>
+
+    <h2>Tests manuels</h2>
+    <button onclick="testManual()">🧪 Lancer les tests</button>
+    <button onclick="testClick()">🖱️ Simuler un clic</button>
+    <button onclick="forceOpen()">🚀 Forcer l'ouverture du modal</button>
+
+    <script>
+        const results = document.getElementById('results');
+
+        function addResult(title, content, type = 'test') {
+            const div = document.createElement('div');
+            div.className = `test ${type}`;
+            div.innerHTML = `<h3>${title}</h3><div class="test-result">${content}</div>`;
+            results.appendChild(div);
+        }
+
+        // Test automatique au chargement
+        window.addEventListener('load', function() {
+            setTimeout(runAllTests, 500);
+        });
+
+        function runAllTests() {
+            results.innerHTML = '<h2>📊 Résultats des tests</h2>';
+
+            // Test 1 : Vérifier que consultations.js est chargé
+            addResult(
+                '1️⃣ Fichier consultations.js chargé ?',
+                typeof showAddConsultationModal === 'function' 
+                    ? '✅ OUI - La fonction showAddConsultationModal existe'
+                    : '❌ NON - La fonction showAddConsultationModal n\'existe pas !<br><strong>Solution:</strong> Vérifier que consultations.js est bien dans /js et chargé dans index.html',
+                typeof showAddConsultationModal === 'function' ? 'success' : 'error'
+            );
+
+            // Test 2 : Vérifier que le bouton existe
+            const btn = document.getElementById('btn-add-consultation');
+            addResult(
+                '2️⃣ Le bouton existe dans le HTML ?',
+                btn 
+                    ? '✅ OUI - Bouton trouvé avec ID: btn-add-consultation'
+                    : '❌ NON - Bouton non trouvé !<br><strong>Solution:</strong> Vérifier que vous êtes sur la page des consultations',
+                btn ? 'success' : 'error'
+            );
+
+            // Test 3 : Vérifier les scripts chargés
+            const scripts = Array.from(document.scripts).map(s => s.src).filter(s => s);
+            const hasConsultationsJs = scripts.some(s => s.includes('consultations.js'));
+            addResult(
+                '3️⃣ consultations.js dans les scripts ?',
+                hasConsultationsJs
+                    ? '✅ OUI - Script consultations.js trouvé'
+                    : '❌ NON - Script non trouvé !<br><strong>Solution:</strong> Ajouter <code>&lt;script src="js/consultations.js"&gt;&lt;/script&gt;</code> dans index.html',
+                hasConsultationsJs ? 'success' : 'error'
+            );
+
+            // Test 4 : Liste tous les scripts
+            addResult(
+                '4️⃣ Scripts chargés',
+                '<ul>' + scripts.map(s => `<li>${s}</li>`).join('') + '</ul>',
+                'test'
+            );
+
+            // Test 5 : Vérifier app.js
+            const hasAppJs = scripts.some(s => s.includes('app.js'));
+            addResult(
+                '5️⃣ app.js chargé ?',
+                hasAppJs
+                    ? '✅ OUI - Script app.js trouvé'
+                    : '❌ NON - Script app.js manquant !',
+                hasAppJs ? 'success' : 'error'
+            );
+
+            // Test 6 : Vérifier les événements
+            const eventTest = `
+                <p>Test d'événement sur le bouton...</p>
+                <p><strong>Méthode 1 (addEventListener global):</strong> ${typeof document.addEventListener === 'function' ? '✅' : '❌'}</p>
+                <p><strong>Méthode 2 (jQuery si présent):</strong> ${typeof $ !== 'undefined' ? '✅ jQuery détecté' : 'ℹ️ Pas de jQuery (normal)'}</p>
+            `;
+            addResult('6️⃣ Système d\'événements', eventTest, 'test');
+
+            // Test 7 : Erreurs console
+            addResult(
+                '7️⃣ Console navigateur',
+                'Ouvrez la console (F12) et vérifiez s\'il y a des erreurs en rouge. Si oui, notez le message d\'erreur.',
+                'warning'
+            );
+
+            // Diagnostic final
+            if (typeof showAddConsultationModal === 'function' && btn) {
+                addResult(
+                    '🎯 DIAGNOSTIC FINAL',
+                    '<strong>✅ Tous les éléments sont présents !</strong><br>' +
+                    'Le problème peut venir de:<br>' +
+                    '1. Cache du navigateur (appuyez sur Ctrl+F5)<br>' +
+                    '2. Le bouton est sur une autre page<br>' +
+                    '3. Un conflit JavaScript<br><br>' +
+                    '<button onclick="testClick()">Tester un clic maintenant</button>',
+                    'success'
+                );
+            } else {
+                addResult(
+                    '🎯 DIAGNOSTIC FINAL',
+                    '<strong>❌ Problème détecté !</strong><br>' +
+                    (typeof showAddConsultationModal !== 'function' ? '• consultations.js n\'est pas chargé<br>' : '') +
+                    (!btn ? '• Le bouton n\'existe pas sur cette page<br>' : '') +
+                    '<br><strong>Actions à faire:</strong><br>' +
+                    '1. Vérifier que vous êtes sur http://localhost/hospital-management-system/<br>' +
+                    '2. Vérifier que le fichier js/consultations.js existe<br>' +
+                    '3. Vérifier que la ligne &lt;script src="js/consultations.js"&gt;&lt;/script&gt; est dans index.html<br>' +
+                    '4. Vider le cache (Ctrl+F5)',
+                    'error'
+                );
+            }
+        }
+
+        function testManual() {
+            runAllTests();
+        }
+
+        function testClick() {
+            results.innerHTML += '<h2>🖱️ Test de clic simulé</h2>';
+            
+            const btn = document.getElementById('btn-add-consultation');
+            if (!btn) {
+                addResult('Résultat', '❌ Impossible : bouton non trouvé sur cette page.<br>Allez sur http://localhost/hospital-management-system/ et cliquez sur "Consultations"', 'error');
+                return;
+            }
+
+            addResult('Info', '🔄 Simulation d\'un clic sur le bouton...', 'test');
+            
+            try {
+                // Méthode 1 : Click direct
+                btn.click();
+                setTimeout(() => {
+                    addResult('Méthode 1 (click())', '✅ Click() exécuté', 'success');
+                }, 100);
+
+                // Méthode 2 : Event dispatch
+                setTimeout(() => {
+                    const event = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window
+                    });
+                    btn.dispatchEvent(event);
+                    addResult('Méthode 2 (dispatchEvent)', '✅ Event dispatché', 'success');
+                }, 200);
+
+                // Vérifier si le modal est apparu
+                setTimeout(() => {
+                    const modal = document.getElementById('modal-overlay');
+                    if (modal && modal.style.display !== 'none' && modal.classList.contains('active')) {
+                        addResult('Résultat final', '✅ SUCCÈS ! Le modal est apparu !', 'success');
+                    } else {
+                        addResult('Résultat final', '❌ Le modal n\'est pas apparu. Vérifiez la console (F12) pour voir les erreurs.', 'error');
+                    }
+                }, 500);
+            } catch(e) {
+                addResult('Erreur', '❌ ' + e.message, 'error');
+            }
+        }
+
+        function forceOpen() {
+            results.innerHTML += '<h2>🚀 Ouverture forcée du modal</h2>';
+            
+            if (typeof showAddConsultationModal === 'function') {
+                try {
+                    showAddConsultationModal();
+                    addResult('Résultat', '✅ Fonction showAddConsultationModal() appelée directement !<br>Si le modal est apparu, le problème vient de l\'événement du bouton.', 'success');
+                } catch(e) {
+                    addResult('Erreur', '❌ Erreur lors de l\'appel : ' + e.message, 'error');
+                }
+            } else {
+                addResult('Erreur', '❌ La fonction showAddConsultationModal n\'existe pas !<br>consultations.js n\'est pas chargé.', 'error');
+            }
+        }
+    </script>
+
+    <hr>
+    <h2>📝 Instructions</h2>
+    <ol>
+        <li>Les tests s'exécutent automatiquement au chargement de la page</li>
+        <li>Regardez les résultats ci-dessus (verts = OK, rouges = problème)</li>
+        <li>Cliquez sur "Lancer les tests" pour re-tester</li>
+        <li>Cliquez sur "Simuler un clic" pour tester le bouton</li>
+        <li>Cliquez sur "Forcer l'ouverture" pour ouvrir le modal directement</li>
+    </ol>
+
+    <h2>🔧 Solutions rapides</h2>
+    <div class="test warning">
+        <h3>Si consultations.js n'est pas chargé</h3>
+        <ol>
+            <li>Vérifier que le fichier existe : <code>js/consultations.js</code></li>
+            <li>Ouvrir <code>index.html</code></li>
+            <li>Vérifier que cette ligne est présente avant <code>&lt;/body&gt;</code> :<br>
+                <code>&lt;script src="js/consultations.js"&gt;&lt;/script&gt;</code></li>
+            <li>Sauvegarder et recharger (Ctrl+F5)</li>
+        </ol>
+    </div>
+
+    <div class="test warning">
+        <h3>Si le bouton n'existe pas</h3>
+        <ol>
+            <li>Aller sur <code>http://localhost/hospital-management-system/</code></li>
+            <li>Cliquer sur <strong>"Consultations"</strong> dans le menu</li>
+            <li>Le bouton devrait apparaître</li>
+        </ol>
+    </div>
+
+    <div class="test warning">
+        <h3>Si tout semble OK mais ça ne marche pas</h3>
+        <ol>
+            <li>Vider le cache du navigateur : <strong>Ctrl + Shift + Delete</strong></li>
+            <li>Cocher "Fichiers en cache"</li>
+            <li>Effacer</li>
+            <li>Recharger la page : <strong>Ctrl + F5</strong></li>
+        </ol>
+    </div>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="index.html" style="display: inline-block; background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+            ← Retour à l'application
+        </a>
+    </p>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation - Système de Gestion Hospitalière</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            background: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-card h3 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .feature-card li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .tech-stack {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .tech-stack h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .tech-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .installation {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .installation h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+        }
+        
+        .installation ol {
+            padding-left: 2rem;
+        }
+        
+        .installation li {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .cta {
+            background: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .cta h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .structure {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .structure h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+        }
+        
+        .structure pre {
+            background: #f3f4f6;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Système de Gestion Hospitalière</h1>
+            <p>Application web complète pour la gestion des patients, médecins, rendez-vous et consultations</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <h3>👥 Gestion des Patients</h3>
+                <ul>
+                    <li>CRUD complet</li>
+                    <li>Recherche avancée</li>
+                    <li>Informations médicales détaillées</li>
+                    <li>Historique des consultations</li>
+                    <li>Gestion des allergies</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>⚕️ Gestion des Médecins</h3>
+                <ul>
+                    <li>Profils des médecins</li>
+                    <li>Spécialités médicales</li>
+                    <li>Statut actif/inactif</li>
+                    <li>Informations de contact</li>
+                    <li>Planning de disponibilité</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>📅 Gestion des Rendez-vous</h3>
+                <ul>
+                    <li>Planification intelligente</li>
+                    <li>Vérification de disponibilité</li>
+                    <li>Filtrage par date et statut</li>
+                    <li>Gestion des statuts (6 états)</li>
+                    <li>Vue calendrier quotidien</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>📋 Gestion des Consultations</h3>
+                <ul>
+                    <li>Dossiers médicaux complets</li>
+                    <li>Constantes vitales</li>
+                    <li>Diagnostic et prescription</li>
+                    <li>Examens demandés</li>
+                    <li>Historique médical</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>📊 Dashboard</h3>
+                <ul>
+                    <li>Statistiques en temps réel</li>
+                    <li>Rendez-vous du jour</li>
+                    <li>Compteurs dynamiques</li>
+                    <li>Vue d'ensemble complète</li>
+                    <li>Interface intuitive</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>🔒 Sécurité</h3>
+                <ul>
+                    <li>Protection SQL injection</li>
+                    <li>Validation des données</li>
+                    <li>Sanitisation des entrées</li>
+                    <li>Gestion des erreurs</li>
+                    <li>Logs d'activité</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="tech-stack">
+            <h2>🛠️ Technologies Utilisées</h2>
+            <div class="tech-grid">
+                <div class="tech-item">HTML5</div>
+                <div class="tech-item">CSS3</div>
+                <div class="tech-item">JavaScript</div>
+                <div class="tech-item">PHP 7.4+</div>
+                <div class="tech-item">MySQL</div>
+                <div class="tech-item">REST API</div>
+                <div class="tech-item">PDO</div>
+                <div class="tech-item">Responsive Design</div>
+            </div>
+        </div>
+        
+        <div class="structure">
+            <h2>📁 Structure du Projet</h2>
+            <pre>
+hospital-management-system/
+│
+├── 📄 config.php                  # Configuration générale
+├── 📄 index.html                  # Page principale
+├── 📄 README.md                   # Documentation
+├── 📄 INSTALLATION.md             # Guide d'installation
+│
+├── 📁 database/
+│   └── database.sql               # Script SQL complet
+│
+├── 📁 models/
+│   ├── Patient.php                # Modèle Patient (CRUD)
+│   ├── Medecin.php                # Modèle Médecin
+│   ├── RendezVous.php             # Modèle Rendez-vous
+│   └── Consultation.php           # Modèle Consultation
+│
+├── 📁 api/
+│   ├── patients.php               # API REST Patients
+│   ├── medecins.php               # API REST Médecins
+│   ├── rendez-vous.php            # API REST Rendez-vous
+│   └── consultations.php          # API REST Consultations
+│
+├── 📁 js/
+│   ├── app.js                     # JavaScript principal
+│   ├── patients.js                # Gestion patients
+│   ├── medecins.js                # Gestion médecins
+│   └── rendez-vous.js             # Gestion RDV
+│
+├── 📁 css/
+│   └── style.css                  # Styles personnalisés
+│
+└── 📁 logs/
+    └── error.log                  # Logs des erreurs
+            </pre>
+        </div>
+        
+        <div class="installation">
+            <h2>🚀 Installation Rapide</h2>
+            <ol>
+                <li><strong>Installer XAMPP</strong> depuis https://www.apachefriends.org</li>
+                <li><strong>Copier le dossier</strong> dans <code>C:\xampp\htdocs\</code></li>
+                <li><strong>Démarrer</strong> Apache et MySQL dans XAMPP</li>
+                <li><strong>Créer la BDD</strong> :
+                    <ul>
+                        <li>Aller sur http://localhost/phpmyadmin</li>
+                        <li>Importer le fichier <code>database/database.sql</code></li>
+                    </ul>
+                </li>
+                <li><strong>Accéder à l'app</strong> : http://localhost/hospital-management-system/</li>
+            </ol>
+        </div>
+        
+        <div class="cta">
+            <h2>✨ Prêt à Commencer ?</h2>
+            <p>Consultez le guide d'installation complet dans <strong>INSTALLATION.md</strong></p>
+            <a href="index.html" class="btn">Lancer l'Application</a>
+        </div>
+    </div>
+</body>
+</html>
